@@ -1,0 +1,11 @@
+{
+    "name": "coopfinnetwork/sdk",
+    "description": "Official PHP SDK for the CoopFinNetwork API: checkout payments (MonCash, USDT, USDC), eSIM, airtime and wallet, with a sandbox for testing.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://coopfinnetwork.com/developers",
+    "keywords": ["coopfinnetwork", "payments", "moncash", "usdt", "usdc", "esim", "airtime", "sdk"],
+    "require": { "php": ">=7.4", "ext-json": "*" },
+    "suggest": { "ext-curl": "Used to call the API (required unless you pass your own transport)." },
+    "autoload": { "psr-4": { "CoopFinNetwork\\": "src/" } }
+}
