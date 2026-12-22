@@ -3,7 +3,7 @@
 // Integration (facultative) : CFN_TEST_BASE=http://127.0.0.1:8790 CFN_TEST_KEY=... CFN_TEST_SECRET=... php tests/run.php
 require __DIR__ . '/../src/CoopFinNetworkException.php';
 require __DIR__ . '/../src/AuthenticationException.php';
-foreach (['Checkout', 'Esim', 'Airtime', 'Wallet', 'Cardholders', 'Cards'] as $r) { require __DIR__ . "/../src/Resource/$r.php"; }
+foreach (['Checkout', 'CardPayments', 'Esim', 'Airtime', 'Wallet', 'Cardholders', 'Cards'] as $r) { require __DIR__ . "/../src/Resource/$r.php"; }
 require __DIR__ . '/../src/Client.php';
 
 use CoopFinNetwork\AuthenticationException;
@@ -43,6 +43,13 @@ $s = $c->checkout->createSession(['order_id' => 'o1', 'amount' => '25.00', 'desc
 $calls = $CALLS->getArrayCopy(); check('createSession posts the API field names', $s['session'] === 'abc' && json_decode($calls[1]['b'], true)['order_id'] === 'o1' && $calls[1]['m'] === 'POST');
 $c->checkout->getSession('o 1'); $calls = $CALLS->getArrayCopy();
 check('getSession encodes the query', $calls[2]['u'] === 'https://api.test/v1/sandbox/payment/checkout/get_session?order_id=o+1' && $calls[2]['m'] === 'GET');
+
+$c = make(function ($u) { return json_reply(200, substr($u, -6) === '/token' ? ['token' => 'T'] : ['status' => 'success']); });
+$c->cardPayments->create(['reference_id' => 'r1']); $c->cardPayments->get('r 1'); $c->checkout->cancelSubscription('o1', false);
+$calls = $CALLS->getArrayCopy();
+check('card payment create', $calls[1]['u'] === 'https://api.test/v1/sandbox/payment/card/create_payment' && json_decode($calls[1]['b'], true) === ['reference_id' => 'r1']);
+check('card payment get', $calls[2]['u'] === 'https://api.test/v1/sandbox/payment/card/get_payment?reference_id=r+1' && $calls[2]['m'] === 'GET');
+check('cancel subscription', $calls[3]['u'] === 'https://api.test/v1/sandbox/payment/checkout/cancel_subscription' && json_decode($calls[3]['b'], true) === ['order_id' => 'o1', 'at_period_end' => false]);
 
 $c = make(function ($u) { return substr($u, -6) === '/token' ? json_reply(200, ['token' => 'T']) : json_reply(400, ['status' => 'error', 'messages' => ['Invalid email address.', 'amount is required']]); });
 $e = throws(function () use ($c) { $c->checkout->createSession([]); });

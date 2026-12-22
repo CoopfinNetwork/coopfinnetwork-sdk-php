@@ -3,6 +3,7 @@
 namespace CoopFinNetwork;
 
 use CoopFinNetwork\Resource\Airtime;
+use CoopFinNetwork\Resource\CardPayments;
 use CoopFinNetwork\Resource\Cardholders;
 use CoopFinNetwork\Resource\Cards;
 use CoopFinNetwork\Resource\Checkout;
@@ -24,6 +25,8 @@ class Client
 
     /** @var Checkout */
     public $checkout;
+    /** @var CardPayments */
+    public $cardPayments;
     /** @var Esim */
     public $esim;
     /** @var Airtime */
@@ -61,6 +64,7 @@ class Client
         $this->timeout = (int) ($options['timeout'] ?? 30);
         $this->http = $options['http'] ?? [$this, 'curl'];
         $this->checkout = new Checkout($this);
+        $this->cardPayments = new CardPayments($this);
         $this->esim = new Esim($this);
         $this->airtime = new Airtime($this);
         $this->wallet = new Wallet($this);
